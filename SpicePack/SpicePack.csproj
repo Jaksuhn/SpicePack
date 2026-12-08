@@ -16,23 +16,23 @@
         <CbtSrc Condition="'$(CbtSrc)'==''">$(MSBuildThisFileDirectory).cbt</CbtSrc>
     </PropertyGroup>
 
-    <ItemGroup>
-        <Reference Include="$(SdkDir)Automaton.dll">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="$(SdkDir)clib.dll">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="$(SdkDir)FFXIVClientStructs.dll">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="$(SdkDir)InteropGenerator.Runtime.dll">
-            <Private>false</Private>
-        </Reference>
+    <ItemGroup Condition="'$(CbtUseCheckout)'=='true'">
+        <ProjectReference Include="$(CbtSrc)\ffxiv_bundledtweaks\Automaton.csproj" Private="false" ExcludeAssets="all" />
+        <ProjectReference Include="$(CbtSrc)\clib\clib.csproj" Private="false" ExcludeAssets="all" />
+        <ProjectReference Include="$(CbtSrc)\InteropSourceGenerators\InteropSourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+        <Reference Include="$(DalamudLibPath)FFXIVClientStructs.dll" Private="false" />
+        <Reference Include="$(DalamudLibPath)InteropGenerator.Runtime.dll" Private="false" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(CbtUseCheckout)'!='true'">
+        <Reference Include="$(SdkDir)Automaton.dll" Private="false" />
+        <Reference Include="$(SdkDir)clib.dll" Private="false" />
+        <Reference Include="$(SdkDir)FFXIVClientStructs.dll" Private="false" />
+        <Reference Include="$(SdkDir)InteropGenerator.Runtime.dll" Private="false" />
         <Analyzer Include="$(SdkDir)analyzers\InteropSourceGenerator.dll" />
     </ItemGroup>
 
-    <Target Name="FetchCbtSdk" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Target Name="FetchCbtSdk" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true' AND '$(CbtUseCheckout)' != 'true'">
         <Exec Command="git clone --depth 1 --recurse-submodules &quot;$(CBTRepo)&quot; &quot;$(CbtSrc)&quot;"
               Condition="'$(CbtUseCheckout)' != 'true' AND !Exists('$(CbtSrc)\ffxiv_bundledtweaks\Automaton.csproj')" />
         <Exec Command="git -C &quot;$(CbtSrc)&quot; pull --ff-only --recurse-submodules"

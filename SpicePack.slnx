@@ -2,6 +2,11 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
+  <Folder Name="/CBT/">
+    <Project Path="../ffxiv_bundledtweaks/ffxiv_bundledtweaks/Automaton.csproj" />
+    <Project Path="../ffxiv_bundledtweaks/clib/clib.csproj" />
+    <Project Path="../ffxiv_bundledtweaks/InteropSourceGenerators/InteropSourceGenerator.csproj" />
+  </Folder>
   <Project Path="SpicePack/SpicePack.csproj">
     <Platform Project="x64" />
   </Project>
