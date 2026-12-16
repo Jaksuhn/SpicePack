@@ -47,7 +47,7 @@ public partial class DebugTools : Tweak<DebugToolsConfiguration> {
         ShowMouseOverlay = false;
 
         if (tpActive) {
-            if (!Framework.Instance()->WindowInactive && SeVirtualKey.CONTROL.IsDown() && Utils.IsClickingInGameWorld()) {
+            if (!Framework.Instance()->WindowInactive && SeVirtualKey.CONTROL.IsDown() && Utils.IsCursorInGameWorld()) {
                 ShowMouseOverlay = true;
                 var pos = ImGui.GetMousePos();
                 if (IGameGui.Get().ScreenToWorld(pos, out var res)) {

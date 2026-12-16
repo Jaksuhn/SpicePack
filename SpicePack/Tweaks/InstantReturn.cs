@@ -1,6 +1,5 @@
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
-using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using System.Threading.Tasks;
 
@@ -15,11 +14,12 @@ public partial class InstantReturn : Tweak {
 
     [AddressHook<AgentReturn>(nameof(AgentReturn.MemberFunctionPointers.Return))]
     private unsafe void AgentReturn_Return(AgentReturn* agent) {
-        if (ActionManager.Instance()->GetActionStatus(ActionType.GeneralAction, 6) != 0 || GameMain.IsInPvPInstance())
+        var dead = IObjectTable.Get().LocalPlayer?.IsDead ?? false;
+        if (!dead && ActionManager.Instance()->GetActionStatus(ActionType.GeneralAction, 6) != 0 || GameMain.IsInPvPInstance()) {
             AgentReturn_ReturnHook.Original(agent);
-
-        // there's some condition that party disbanding requires but can't find it so we're retrying
-        Svc.Automation.Start(new Return());
+            return;
+        }
+        Svc.Automation.Start(new Return(dead));
     }
 
     private unsafe void HandleReturn(AddonEvent type, AddonArgs args) {
@@ -29,18 +29,13 @@ public partial class InstantReturn : Tweak {
         args.ReceiveEvent(AtkEventType.ButtonClick, 0);
     }
 
-    private sealed class Return : TaskBase {
-        private static unsafe bool Disband() => InfoProxyPartyMember.Instance()->DisbandParty();
-        private static unsafe bool Leave() => InfoProxyPartyMember.Instance()->LeaveParty();
+    private sealed class Return(bool dead) : TaskBase {
         protected override async Task Execute() {
-            if (InfoProxyCrossRealm.IsLocalPlayerInParty()) {
-                if (InfoProxyCrossRealm.IsLocalPlayerPartyLeader())
-                    await WaitUntil(Disband, "WaitForDisband");
-                else
-                    await WaitUntil(Leave, "WaitForLeave");
-            }
-
-            GameMain.ExecuteCommand(CommandFlag.InstantReturn.Value);
+            if (dead)
+                await ReturnToHomepoint();
+            await DisbandParty();
+            if (!dead)
+                GameMain.ExecuteCommand(CommandFlag.InstantReturn.Value);
         }
     }
 }
